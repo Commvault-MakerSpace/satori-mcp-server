@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job only reads the repository; nothing here needs a token that can write.
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to full commit SHAs (Dependabot keeps them current).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Fail on known high or critical advisories in the runtime dependencies.
+      - run: npm audit --omit=dev --audit-level=high
+      # Build from an empty dist/, so files left over from removed sources show up
+      - run: rm -rf dist && npm run compile
+      # Type-check src/ and tests/ together: the build covers src/ only, and
+      # the test runner (tsx) strips types without checking them
+      - run: npm run typecheck
+      # dist/ is committed so users can run without building — fail if it drifts
+      # from src/, including new files that were never committed
+      - name: Check dist is up to date
+        run: |
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --short -- dist
+            echo "::error::dist/ is stale — run 'rm -rf dist && npm run compile' and commit the result"
+            exit 1
+          fi
+      # Satori's API spec isn't distributed with this repository. The
+      # SATORI_API_SPEC_BZ2_B64 secret holds it (bzip2 -9, then base64 on one
+      # line); with it set, the contract test must run. Secrets don't reach
+      # runs on pull requests from forks or runs Dependabot triggered, so
+      # there the test is skipped with a notice. In any other run an empty
+      # secret means it is unset or misnamed: the test is skipped too, with a
+      # warning. The decoded file is git-ignored, so git status never shows it.
+      - name: Decode the API spec for the contract test
+        shell: bash
+        env:
+          SATORI_API_SPEC_BZ2_B64: ${{ secrets.SATORI_API_SPEC_BZ2_B64 }}
+          # A run Dependabot didn't trigger (github.actor, whose privileges a
+          # re-run keeps), on a push or on a pull request from a branch of this
+          # repository: the runs that get the repository's secrets.
+          GETS_SECRETS: ${{ github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        run: |
+          # Written so that even under set -x the secret's value isn't printed.
+          if [ -z "${SATORI_API_SPEC_BZ2_B64:+set}" ]; then
+            if [ "$GETS_SECRETS" = true ]; then
+              echo "::warning::The SATORI_API_SPEC_BZ2_B64 secret is empty in a run that gets this repository's secrets, so the contract test (tests/spec-contract.test.ts) is skipped. Set it as CONTRIBUTING.md's Contract test section says"
+            else
+              echo "::notice::The SATORI_API_SPEC_BZ2_B64 secret isn't available to pull requests from forks or to runs Dependabot triggered, so the contract test (tests/spec-contract.test.ts) is skipped"
+            fi
+            exit 0
+          fi
+          base64 -d <<<"$SATORI_API_SPEC_BZ2_B64" | bzip2 -dc > docs/satori_api_052026.yaml
+          echo "SATORI_REQUIRE_API_SPEC=1" >> "$GITHUB_ENV"
+      - run: npm test

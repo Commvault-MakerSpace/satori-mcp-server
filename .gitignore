@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.claude/*
+!.claude/commands/
+!.claude/commands/**
+*.local
+# Local Claude Code MCP configuration, which can hold credentials
+.mcp.json
+# Service account keys written by admin_create_service_account / admin_reset_service_account_key
+satori-service-account-*.key
+# Satori's API spec, which isn't distributed with this repository. Maintainers
+# keep a local copy here for the contract test; CI decodes it from the
+# SATORI_API_SPEC_BZ2_B64 secret. Any version, anywhere in the tree.
+satori_api_*.yaml
