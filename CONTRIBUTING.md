@@ -145,7 +145,7 @@ and save it as an Actions secret with that name in the repository's settings. Fo
 6. Decodes the API spec from its secret when the run gets it (see [Contract test](#contract-test)).
 7. `npm test`
 
-Dependabot checks npm packages and GitHub Actions weekly ([`.github/dependabot.yml`](.github/dependabot.yml)).
+The maintainers check npm packages and GitHub Actions for updates weekly, with Dependabot.
 
 ## The committed dist/ directory
 
