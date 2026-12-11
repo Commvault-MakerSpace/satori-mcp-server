@@ -1005,7 +1005,7 @@ as the database's text.
 - CI runs with a read-only token, actions are pinned to commit SHAs and don't
   keep the token after checkout, and `npm audit --omit=dev --audit-level=high`
   fails the build on known high or critical advisories in runtime
-  dependencies. Dependabot checks npm and GitHub Actions weekly.
+  dependencies.
 
 - `admin_update_data_store` no longer sends a data store's stored credentials
   back: the API never returns their secrets, and it doesn't say whether Satori

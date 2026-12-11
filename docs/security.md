@@ -196,7 +196,7 @@ One permission gap has a configured workaround:
   - The job's token is read-only (`permissions: contents: read`), and checkout doesn't keep credentials.
   - Actions are pinned to full commit SHAs.
   - It runs `npm audit --omit=dev --audit-level=high`, which fails on known high or critical advisories in the runtime dependencies.
-- **Dependabot** checks npm packages and GitHub Actions weekly.
+- **Updates:** nothing updates dependencies automatically. The maintainers update the npm packages and the pinned actions by hand.
 - **Built code:**
   - The built server in `dist/` is committed, so you can run it without building.
   - CI rebuilds `dist/` from an empty directory and fails if the result differs from what is committed.

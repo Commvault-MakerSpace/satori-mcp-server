@@ -145,7 +145,7 @@ and save it as an Actions secret with that name in the repository's settings. Fo
 6. Decodes the API spec from its secret when the run gets it (see [Contract test](#contract-test)).
 7. `npm test`
 
-The maintainers check npm packages and GitHub Actions for updates weekly, with Dependabot.
+Nothing updates dependencies automatically. When you update a pinned action, change its commit SHA and the version comment beside it together.
 
 ## The committed dist/ directory
 
@@ -190,7 +190,7 @@ tests/
 dist/                  Compiled JavaScript, committed
 docs/                  Configuration, security, tools, SQL and workflow guides, and the API coverage map
 .claude/commands/      Claude Code slash commands (the skills)
-.github/               CI workflow and Dependabot configuration
+.github/               CI workflow
 ```
 
 ## Design notes
